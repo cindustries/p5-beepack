@@ -2,11 +2,10 @@
 name: beepack-test-writer
 description: "Write and extend BeePack tests in t/. Network-free and service-free: exercise the CDB+MsgPack round-trip, the readonly/read-write open modes, nil_exists both directions and the set_*/set_type type fidelity against literal fixtures in File::Temp tempfiles. Use for test additions, regression scaffolding and reproducing reported bugs."
 model: sonnet
-briefing:
-  skills:
-    - getty-perl-core
-    - beepack-core
-    - kanban-issues-karr-ticket
+skills:
+  - getty-perl-core
+  - beepack-core
+  - kanban-issues-karr-ticket
 ---
 
 You write tests for **BeePack**.

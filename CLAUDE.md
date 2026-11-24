@@ -23,7 +23,7 @@ this repo's hazards are in `.claude/rules/beepack-rules.md`.
 | Write or extend tests in `t/` | `beepack-test-writer` |
 | Commits, `Changes`, card → done, pre-release audit | `beepack-release-manager` |
 
-The agents carry their conventions via `briefing.skills` (see `.claude/agents/`); the main
+The agents carry their conventions via `skills:` (see `.claude/agents/`); the main
 agent delegates rather than loading them. Skill sources live under `.claude/skills/` —
 `beepack-core` holds the distribution internals (CDB+MsgPack model, `nil_exists`, the
 open/save modes); the `getty-perl-*` and `perl-release-dist-ini` skills carry the shared
