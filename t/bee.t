@@ -4,6 +4,7 @@ use warnings;
 use Test::More;
 use File::Temp qw( tempdir );
 use File::Spec;
+use File::Basename qw( basename );
 use IPC::Open3;
 use Symbol qw( gensym );
 use Cwd qw( getcwd );
@@ -22,7 +23,11 @@ sub bee {
   my $stdout = do { local $/; <$out> };
   my $stderr = do { local $/; <$err> };
   waitpid $pid, 0;
-  return ( $stdout // '', $stderr // '', $? >> 8 );
+  return (
+    defined $stdout ? $stdout : '',
+    defined $stderr ? $stderr : '',
+    $? >> 8,
+  );
 }
 
 sub dumped {
@@ -51,7 +56,7 @@ for my $key ( sort keys %write ) {
   my ( $out, $err, $exit ) = bee( $db, $key, @{$write{$key}} );
   is( $exit, 0, "bee sets $key on a file outside the system temp dir" ) or diag $err;
 }
-is_deeply( [ sort grep { !/^\.\.?$/ } map { s{.*/}{}r } glob "$dir/*" ], ['test.bee'],
+is_deeply( [ sort grep { !/^\.\.?$/ } map { basename($_) } glob "$dir/*" ], ['test.bee'],
   'no temp file left next to the target' );
 
 # list keys
