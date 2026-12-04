@@ -6,6 +6,9 @@
     than the system temp dir: its temporary file is now created next to the
     target. BeePack documents that tempfile must share the filesystem of
     filename.
+  - Saving a pack works again on perl older than 5.20: since 0.200, save died
+    there with "Undefined subroutine in sort" or "&CORE::keys cannot be called
+    directly".
 
 0.200     2026-09-16 01:45:18Z
 

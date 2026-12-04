@@ -169,7 +169,9 @@ sub save {
   croak("Trying to save readonly CDB ".$self->filename) if $self->readonly;
   my $cdb = CDB_File->new($self->filename,$self->tempfile)
     or croak("Can't create BeePack ".$self->filename.": ".$!);
-  for my $key ( sort CORE::keys %{$self->_data} ) {
+  # explicit comparator: before perl 5.20, sort takes CORE::keys as the name
+  # of a comparison sub and dies
+  for my $key ( sort { $a cmp $b } CORE::keys %{$self->_data} ) {
     $cdb->insert($key,$self->_data->{$key});
   }
   $cdb->finish;
