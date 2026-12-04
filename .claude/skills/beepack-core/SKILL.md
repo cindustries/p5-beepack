@@ -83,9 +83,16 @@ up" into plain key existence.
 
 ```perl
 my $cdb = CDB_File->new($self->filename,$self->tempfile) or croak(...);
-$cdb->insert($_, $self->_data->{$_}) for sort CORE::keys %{$self->_data};
+for my $key ( sort { $a cmp $b } CORE::keys %{$self->_data} ) {
+  $cdb->insert($key,$self->_data->{$key});
+}
 $cdb->finish;   # atomic rename of the tempfile onto filename
 ```
+
+Keep the explicit `{ $a cmp $b }`: before perl 5.20 a bare `sort CORE::keys …` parses
+`CORE::keys` as the name of a comparison sub and dies ("Undefined subroutine in sort",
+"&CORE::keys cannot be called directly") — `CORE::` itself stays, because the class has its
+own `keys` method and a bare `keys` warns "Ambiguous call resolved as CORE::keys()".
 
 `CDB_File` builds a fresh cdb and renames it into place atomically via the tempfile — there
 is no in-place update and no reopen. The in-memory `_data` buffer stays the source of truth,
