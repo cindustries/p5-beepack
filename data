@@ -1,0 +1,40 @@
+---
+claimed_at: 2026-12-04T10:19:57Z
+claimed_by: ct-1204
+class: standard
+completed: 2026-12-04T10:19:57Z
+created: 2026-12-04T09:02:48Z
+id: 9
+priority: high
+started: 2026-12-04T10:19:57Z
+status: done
+tags:
+- cpantesters
+- tests
+title: '0.200 CPAN Testers: the FAIL reports of BeePack 0.200'
+updated: 2026-12-04T10:19:57Z
+---
+
+BeePack 0.200 on CPAN Testers (2026-12-04): 26 FAIL, 120 PASS. The causes below are grouped by the first failing file and its first message; they are leads, not findings.
+
+Groups (count, first failing file :: first message; perl/OS):
+ 20x t/integer.t :: Undefined subroutine in sort at …/BeePack.pm line N.
+     5.10.0/solaris, 5.10.1/linux, 5.10.1/solaris(2), 5.12.0/solaris(2), 5.12.1/solaris(2), 5.12.2/solaris(2), 5.12.3/solaris(2), 5.12.4/solaris, 5.12.5/linux(2), 5.14.4/freebsd, 5.14.4/linux(2), 5.8.9/linux, 5.8.9/solaris
+  6x t/integer.t :: &CORE::keys cannot be called directly at …/BeePack.pm line N.
+     5.16.3/freebsd, 5.16.3/linux, 5.18.2/freebsd, 5.18.4/freebsd, 5.18.4/linux(2)
+
+Coordinator's reading: perl 5.8-5.14: "Undefined subroutine in sort" and 5.16-5.18 "&CORE::keys cannot be called directly" in lib/BeePack.pm: fix the construct or declare the real floor.
+
+Done: every cause either fixed here (test red before, green after) or shown to be fixed on main already (name the commit) or a genuine platform limit (skip with reason, only there). Full suite green.
+
+2026-12-04 09:43 WIP ct-1204: all 26 FAILs are one construct, lib/BeePack.pm save(): 'sort CORE::keys %{...}' parses as sort SUBNAME LIST (SUBNAME=CORE::keys) on perl < 5.20 -> 5.8-5.14 'Undefined subroutine in sort', 5.16-5.18 '&CORE::keys cannot be called directly'. Read 5 reports in full (5.8.9 linux+solaris, 5.14.4 linux, 5.16.3 linux, 5.18.4 linux, 5.18.2 freebsd): prereqs all installed fine, only t/integer.t+t/simple.t die at the save() line. Next: red run in perl:5.14/5.18 containers, then fix the construct.
+
+2026-12-04 09:46 WIP: confirmed by perl5200delta ('sort and require followed by a keyword prefixed with CORE:: now treat it as a keyword', RT 24482). Decision: fix the construct (sort { $a cmp $b } CORE::keys), no perl floor - prereqs install on 5.8.9 per the reports. New t/save.t pins string-sorted insertion order + raw MsgPack values in the file (mutation-checked: numeric sort and unsorted fail it). perlver: t/bee.t (new since 0.200) needs 5.14 (// and s///r) -> rewritten 5.8-compatible as a separate test-only commit; after that perlver finds no syntax floor in lib/bin/t. Next: red/green runs in perl:5.8/5.14/5.18/5.20 containers.
+
+2026-12-04 10:04 WIP: red/green in containers (oldlib = pre-fix lib/BeePack.pm, same tests): perl 5.14.4 oldlib FAIL 'Undefined subroutine in sort at lib/BeePack.pm line 172' (integer, simple, save, set_type, bee) -> new PASS 6 files/99 tests; 5.18.4 oldlib FAIL '&CORE::keys cannot be called directly' -> new PASS 99; 5.20.3 PASS both (perl5200delta). Local 5.40 PASS 99. perl:5.8 image: modern CPAN toolchain (CPAN::Meta::Requirements 2.145 needs 5.10) cannot build Data::MessagePack there - container limit, not BeePack; 5.8.9 syntax check with real Moo/CDB_File: lib, bin/bee, all tests compile; pre-fix t/bee.t does not (s///r). Running 5.10/5.12/5.16 next.
+
+2026-12-04 10:16 Also found: (1) skill beepack-core (.claude/skills/beepack-core/SKILL.md, section 'save() rebuilds the file') still shows 'sort CORE::keys %{$self->_data}' - the construct that dies on perl < 5.20; an agent copying it reintroduces the bug. (2) CI (SimpiCI) only tests perl 5.22-5.44, so nothing in CI covers the perls where this broke; t/save.t is only red on < 5.20.
+
+2026-12-04 10:16 Done on branch ct-1204 (local, not pushed). Cause 1 (all 26 reports, both groups): lib/BeePack.pm save() 'sort CORE::keys' parsed as sort SUBNAME on perl < 5.20 (perl5200delta, RT 24482) -> fixed with explicit { $a cmp $b }, commit 761f718 (lib + new t/save.t + Changes). Red before / green after in containers, full suite: 5.10.1, 5.12.5, 5.14.4 FAIL 'Undefined subroutine in sort at lib/BeePack.pm line 172' -> PASS 99; 5.16.3, 5.18.4 FAIL '&CORE::keys cannot be called directly' -> PASS 99; 5.20.3 PASS before and after; local 5.40 PASS 6 files/99 tests. Cause 2 (not in 0.200, would hit the next release): t/bee.t used // and s///r (perlver: 5.14) -> rewritten, commit bc386d2 (test only, no Changes); 5.10/5.12 'syntax error at t/bee.t line 54' -> PASS. Floor decision: no 'requires perl' - construct fixed, perlver finds no syntax floor in lib/bin/t, 0.200 prereqs installed on the 5.8.9 smokers. 5.8.9: full suite not runnable in perl:5.8 image (current CPAN toolchain for Data::MessagePack needs 5.10 there); syntax check with real Moo/CDB_File: lib, bin/bee, all tests compile; old t/bee.t does not. Left for coordinator: bin/smoke incl. 5.8.9.
+
+2026-12-04 10:19 Also-found (1) done on the coordinator's request: commit 650e604 - beepack-core skill save() snippet now shows 'sort { $a cmp $b } CORE::keys' as lib does, with one sentence why (bare sort CORE::keys dies before 5.20; CORE:: stays because the class has its own keys method). No Changes entry, CI matrix untouched. Branch ct-1204 now: 761f718, bc386d2, 650e604; base = main tip 6f90a8d.
