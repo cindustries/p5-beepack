@@ -1,0 +1,25 @@
+---
+class: standard
+completed: 2026-12-06T04:27:10Z
+created: 2026-12-06T04:13:13Z
+id: 10
+priority: high
+started: 2026-12-06T04:27:10Z
+status: done
+tags:
+- windows
+- tests
+title: 'Windows: t/bee.t ''all keys listed'' splits the bee output on \n and keeps
+  the \r'
+updated: 2026-12-06T04:27:10Z
+---
+
+Pre-release smoke on Windows (Strawberry 5.42.3, machoke, 2026-12-06). The full log is kept by the hub; the brief names it.
+
+t/bee.t test 10 (line 66): is_deeply([sort split /\n/, $out], [sort keys %write]) fails with 'got array, expected array': the output of bin/bee on Windows ends its lines with CRLF, so every key carries a trailing \r. Either the test splits on /\r?\n/, or bee writes its listing in binary mode; decide which matches what users of bee on Windows expect (a text listing in a console wants CRLF).
+
+Steps: fix the comparison (and other line-based comparisons of bee output in t/), keep the listing behaviour that suits Windows users.
+
+Proof: Linux suite green; the hub reruns Windows.
+
+Ursache: bin/bee druckt im Textmodus, unter Windows CRLF; t/bee.t splittete auf /\n/ und behielt das \r an jedem Key. Entscheidung (meine): bee bleibt im Textmodus (CRLF passt zur Konsole), der Test splittet auf /\r?\n/. Weitere zeilenbasierte Vergleiche in t/ gibt es nicht. Commit 80efe6a auf Branch ct-1206c, Linux prove -lr t/ 99 Tests gruen. Windows-Gegenlauf macht der Hub.
