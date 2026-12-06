@@ -9,6 +9,8 @@
   - Saving a pack works again on perl older than 5.20: since 0.200, save died
     there with "Undefined subroutine in sort" or "&CORE::keys cannot be called
     directly".
+  - The test suite passes on Windows: t/bee.t accepts the CRLF line endings
+    bee prints there in text mode.
 
 0.200     2026-09-16 01:45:18Z
 

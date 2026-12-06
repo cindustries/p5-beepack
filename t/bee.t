@@ -63,7 +63,8 @@ is_deeply( [ sort grep { !/^\.\.?$/ } map { basename($_) } glob "$dir/*" ], ['te
 {
   my ( $out, $err, $exit ) = bee($db);
   is( $exit, 0, 'bee FILE lists keys' );
-  is_deeply( [ sort split /\n/, $out ], [ sort keys %write ], 'all keys listed' );
+  # bee prints in text mode: CRLF on Windows, which a console wants
+  is_deeply( [ sort split /\r?\n/, $out ], [ sort keys %write ], 'all keys listed' );
 }
 
 # read scalars, arrays, hashes
